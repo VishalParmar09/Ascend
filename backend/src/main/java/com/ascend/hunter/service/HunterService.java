@@ -205,12 +205,25 @@ public class HunterService {
         return mapToDto(saved);
     }
 
+    @Transactional
+    public void clearPenaltyZone(String username) {
+        Hunter hunter = getHunter(username);
+        if (hunter.isInPenaltyZone()) {
+            hunter.setInPenaltyZone(false);
+            hunterRepository.save(hunter);
+        }
+    }
+
     // --- Helper Math & DTO Mapping ---
     private HunterProfileDto mapToDto(Hunter hunter) {
         LevelCalculation calc = calculateLevel(hunter.getTotalXp());
 
         return HunterProfileDto.builder()
                 .id(hunter.getId())
+                .streak(hunter.getStreak())
+                .lastActiveDate(hunter.getLastActiveDate())
+                .inPenaltyZone(hunter.isInPenaltyZone())
+                .penaltyCount(hunter.getPenaltyCount())
                 .username(hunter.getUsername())
                 .rank(hunter.getRank())
                 .level(calc.level)
@@ -218,8 +231,6 @@ public class HunterService {
                 .currentLevelXp(calc.currentLevelXp)
                 .xpToNextLevel(calc.xpForNextLevel)
                 .progressPercentage(calc.progressPercentage)
-                .streak(hunter.getStreak())
-                .lastActiveDate(hunter.getLastActiveDate())
                 .strength(hunter.getStrength())
                 .agility(hunter.getAgility())
                 .vitality(hunter.getVitality())

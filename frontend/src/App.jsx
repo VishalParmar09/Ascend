@@ -41,6 +41,7 @@ export default function App() {
   const [showCalibrationModal, setShowCalibrationModal] = useState(false);
   const [showWalkthrough, setShowWalkthrough] = useState(false);
   const [showPromotionModal, setShowPromotionModal] = useState(false);
+  const [inPenaltyZone, setInPenaltyZone] = useState(false);
 
   // 1. Streak State
   const [streak, setStreak] = useState(() => {
@@ -131,6 +132,7 @@ export default function App() {
         });
         setOfficialRank(profile.rank);
         setStreak(profile.streak);
+        setInPenaltyZone(!!profile.inPenaltyZone);
         setIsAwakened(true);
       }
 
@@ -236,6 +238,7 @@ export default function App() {
       });
       setOfficialRank(profile.rank);
       setStreak(profile.streak);
+      setInPenaltyZone(!!profile.inPenaltyZone);
     }
 
     setIsAwakened(true);
@@ -286,6 +289,7 @@ export default function App() {
           // Reconcile with authoritative server state
           setTotalXP(result.hunterProfile.totalXp);
           setStreak(result.hunterProfile.streak);
+          setInPenaltyZone(!!result.hunterProfile.inPenaltyZone);
         }
       } catch (err) {
         console.warn('Backend quest completion failed; rolling back optimistic update:', err);
@@ -486,6 +490,7 @@ export default function App() {
     setShowAuthModal(false);
     setCurrentWorkoutDayIndex(0);
     setIsWorkoutCompletedToday(false);
+    setInPenaltyZone(false);
     setCurrentHunter('ShadowMonarch');
     setStats({ strength: 10, agility: 10, vitality: 10, intelligence: 10, perception: 10 });
     setActivePlan(null);
@@ -532,6 +537,7 @@ export default function App() {
 
               <QuestsPanel
                 quests={quests}
+                inPenaltyZone={inPenaltyZone}
                 onCompleteQuest={handleCompleteQuest}
               />
             </>

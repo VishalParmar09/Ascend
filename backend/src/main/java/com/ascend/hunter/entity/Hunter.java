@@ -1,17 +1,29 @@
 package com.ascend.hunter.entity;
 
-import jakarta.persistence.*;
-import lombok.*;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.Collection;
+import java.util.List;
+
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.util.Collection;
-import java.util.List;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Entity
 @Table(name = "hunters")
@@ -58,6 +70,14 @@ public class Hunter implements UserDetails {
 
     @Column(name = "last_active_date")
     private LocalDate lastActiveDate;
+
+    @Column(name = "in_penalty_zone", nullable = false, columnDefinition = "boolean default false")
+    @Builder.Default
+    private boolean inPenaltyZone = false;
+
+    @Column(name = "penalty_count", nullable = false, columnDefinition = "integer default 0")
+    @Builder.Default
+    private int penaltyCount = 0;
 
     // --- Core Attributes (Solo Leveling System Stats) ---
     @Column(nullable = false)

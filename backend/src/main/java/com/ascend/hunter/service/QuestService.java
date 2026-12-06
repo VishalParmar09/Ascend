@@ -28,9 +28,14 @@ public class QuestService {
 
         List<Quest> quests = questRepository.findByHunterIdAndQuestDate(hunter.getId(), today);
 
-        // If no quests exist for today, automatically seed default daily quests!
-        if (quests.isEmpty()) {
-            quests = seedDefaultDailyQuests(hunter, today);
+        // Seed standard daily quests even if a midnight PENALTY quest already exists
+        // for today
+        boolean hasStandardQuests = quests.stream().anyMatch(q -> !"PENALTY".equals(q.getCategory()));
+        if (!hasStandardQuests) {
+            List<Quest> seeded = seedDefaultDailyQuests(hunter, today);
+            List<Quest> combined = new java.util.ArrayList<>(quests);
+            combined.addAll(seeded);
+            quests = combined;
         }
 
         return quests.stream().map(this::mapToDto).toList();
@@ -54,6 +59,11 @@ public class QuestService {
 
         quest.setCompleted(true);
         Quest savedQuest = questRepository.save(quest);
+
+        // Completing a PENALTY quest releases the hunter from the Penalty Zone
+        if ("PENALTY".equals(quest.getCategory()) && hunter.isInPenaltyZone()) {
+            hunterService.clearPenaltyZone(username);
+        }
 
         // Award XP through HunterService (which automatically handles level-ups!)
         HunterProfileDto updatedProfile = hunterService.addXp(username, quest.getXpReward());
@@ -98,8 +108,7 @@ public class QuestService {
                         .completed(false)
                         .questDate(today)
                         .hunter(hunter)
-                        .build()
-        );
+                        .build());
 
         return questRepository.saveAll(defaultQuests);
     }
@@ -116,5 +125,6 @@ public class QuestService {
                 .build();
     }
 
-    public record QuestCompletionResult(QuestDto quest, HunterProfileDto hunterProfile) {}
+    public record QuestCompletionResult(QuestDto quest, HunterProfileDto hunterProfile) {
+    }
 }

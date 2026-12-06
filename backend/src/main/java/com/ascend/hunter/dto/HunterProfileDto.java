@@ -26,7 +26,8 @@ public class HunterProfileDto {
     private double progressPercentage;
     private int streak;
     private LocalDate lastActiveDate;
-
+    private boolean inPenaltyZone;
+    private int penaltyCount;
     // Attributes
     private int strength;
     private int agility;
